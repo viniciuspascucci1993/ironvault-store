@@ -45,7 +45,16 @@ public class CreateOrderService implements CreateOrderUseCase {
         // Primeiro passamos por todos os items: validamos estoque e montamos a lista
         List<ProductVariant> variants = new ArrayList<>();
 
+        if (items == null || items.isEmpty()) {
+            throw new IllegalArgumentException("Order must have at least one item");
+        }
+
         for (ItemInput item : items) {
+            Integer quantity = item.quantity();
+            if (quantity == null || quantity < 1) {
+                throw new IllegalArgumentException("Quantity must be at least 1 for variant: " + item.productVariantId());
+            }
+
             ProductVariant variant =  productVariantRepositoryPort.findById(item.productVariantId())
                     .orElseThrow(() -> new IllegalArgumentException("Product Variant not found: " + item.productVariantId()));
 
